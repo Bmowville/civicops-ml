@@ -5,21 +5,25 @@
 [![GitHub release](https://img.shields.io/github/v/release/Bmowville/civicops-ml)](https://github.com/Bmowville/civicops-ml/releases)
 [![License](https://img.shields.io/github/license/Bmowville/civicops-ml)](LICENSE)
 
-CivicOps ML is a reproducible machine-learning system that estimates whether an NYC 311 service request will remain unresolved beyond seven calendar days. Predictions are made from information available when the request is created, with explicit controls for target leakage, temporal drift, calibration, and subgroup performance.
+When a 311 request comes in, can we tell if it will take more than a week to close? I used [New York City's public 311 records](https://data.cityofnewyork.us/d/erm2-nwe9) to test that. The model only sees information available when the request comes in.
 
-**Hosted access:** [Open CivicOps ML](https://civicops-ml.vercel.app/) | [Service health](https://civicops-ml.vercel.app/healthz) | [Public results](docs/results.md) | [Model card](MODEL_CARD.md). The review console and interactive API documentation require Microsoft Entra sign-in and an assigned CivicOps application role. Visitors do not need a cloud-hosting account.
+## What the model caught
 
-## Check the model without signing in
+In the first six months of 2026, 26,679 of the 136,083 requests in the test took longer than a week. The model put 10,602 of those delays in the top 10% of its list. That left 16,077 outside it.
 
-[See the six monthly results](docs/results.md). In the 2026 test sample, 77.9% of the highest-scoring tenth of requests took longer than a week. That group contained 39.7% of all delays.
+[Read the monthly results](docs/results.md) or [see how the model works](MODEL_CARD.md). Both are public.
+
+The [review console](https://civicops-ml.vercel.app/) and interactive API documentation require a Microsoft Entra account with a CivicOps role. You can [check the service](https://civicops-ml.vercel.app/healthz) without signing in.
 
 ## Project status
 
-The current version runs the authenticated review system on Vercel with durable Neon PostgreSQL audit storage, shared rate limits, explicit migrations, and an external six-hour monitoring schedule. Microsoft Entra supplies single-tenant identity and application roles. The FastAPI service and operations console retain required human review, CSRF protection, and model-integrity checks.
+The service runs on Vercel and saves its review history in Neon PostgreSQL. The score is meant to help a reviewer decide which requests to look at first. Only a person can make that decision. The service checks the model file before using it, limits requests and protects signed-in forms. The database has versioned migrations.
 
-The data contract, source audit, chronological evaluation, explainability analysis, drift checks, and calibration experiment are complete. Monitoring evaluates a bounded production window and suppresses drift conclusions below 100 predictions. The source audit covers 9,106,406 requests created from January 2024 through June 2026. Modeling uses a reproducible 641,232-row, time-stratified extract with separate training, validation, and 2026 test periods.
+I checked 9,106,406 requests from January 2024 through June 2026. I sampled 641,232 across that period and used separate time periods to train, tune and test the model. The checks cover changes over time, differences between groups and whether the predicted rates match the actual rates.
 
-The provisional candidate is a regularized logistic model without ZIP code, borough, or community-board inputs. On the held-out sample it reached 0.749 average precision. Its highest-risk 10% contained 39.7% of delayed requests at 77.9% precision. Validation did not support adding global or agency-aware probability scaling, so the raw score was retained. These are retrospective sample results, not production-performance claims.
+The current model uses logistic regression without ZIP code, borough or community board. Average precision on the test set was 0.749. I kept the original scores because adjusting them across the whole sample or by agency didn't improve the validation results enough to justify the change.
+
+The figures above come from historical data. A separate check runs every six hours and waits for at least 100 predictions before reporting a change in the live data.
 
 ## Data source
 
