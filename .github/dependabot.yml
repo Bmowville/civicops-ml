@@ -8,6 +8,7 @@ updates:
       - dependency-name: azure-monitor-opentelemetry
       - dependency-name: azure-monitor-opentelemetry-exporter
       - dependency-name: fastapi
+      - dependency-name: httpcore2
       - dependency-name: httpx2
       - dependency-name: itsdangerous
       - dependency-name: joblib
