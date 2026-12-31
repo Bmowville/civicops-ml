@@ -7,11 +7,15 @@
 
 CivicOps ML is a reproducible machine-learning system that estimates whether an NYC 311 service request will remain unresolved beyond seven calendar days. Predictions are made from information available when the request is created, with explicit controls for target leakage, temporal drift, calibration, and subgroup performance.
 
-**Hosted access:** [Open CivicOps ML](https://civicops-ml.vercel.app/) | [Service health](https://civicops-ml.vercel.app/healthz) | [Model card](MODEL_CARD.md). The review console and interactive API documentation require Microsoft Entra sign-in and an assigned CivicOps application role. Visitors do not need a cloud-hosting account.
+**Hosted access:** [Open CivicOps ML](https://civicops-ml.vercel.app/) | [Service health](https://civicops-ml.vercel.app/healthz) | [Public results](docs/results.md) | [Model card](MODEL_CARD.md). The review console and interactive API documentation require Microsoft Entra sign-in and an assigned CivicOps application role. Visitors do not need a cloud-hosting account.
+
+## Check the model without signing in
+
+[See the six monthly results](docs/results.md). In the 2026 test sample, 77.9% of the highest-scoring tenth of requests took longer than a week. That group contained 39.7% of all delays.
 
 ## Project status
 
-Version 0.3.6 runs the authenticated review system on Vercel with durable Neon PostgreSQL audit storage, shared rate limits, explicit migrations, and an external six-hour monitoring schedule. Microsoft Entra supplies single-tenant identity and application roles. The FastAPI service and operations console retain required human review, CSRF protection, and model-integrity checks.
+The current version runs the authenticated review system on Vercel with durable Neon PostgreSQL audit storage, shared rate limits, explicit migrations, and an external six-hour monitoring schedule. Microsoft Entra supplies single-tenant identity and application roles. The FastAPI service and operations console retain required human review, CSRF protection, and model-integrity checks.
 
 The data contract, source audit, chronological evaluation, explainability analysis, drift checks, and calibration experiment are complete. Monitoring evaluates a bounded production window and suppresses drift conclusions below 100 predictions. The source audit covers 9,106,406 requests created from January 2024 through June 2026. Modeling uses a reproducible 641,232-row, time-stratified extract with separate training, validation, and 2026 test periods.
 
@@ -63,6 +67,8 @@ docker build -t civicops-ml .
 The subscription-scope infrastructure compiles from `infra/main.bicep`. Secret values and account-specific deployment parameters remain outside the repository.
 
 ## Validation
+
+The saved model was trained on scikit-learn 1.9.0. Keep the serving version matched to the model until a replacement has been trained and evaluated. When updating Azure Monitor, resolve the exporter and related packages together.
 
 Create an isolated environment and install the locked dependencies:
 
