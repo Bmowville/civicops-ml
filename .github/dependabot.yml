@@ -6,6 +6,7 @@ updates:
       interval: weekly
     allow:
       - dependency-name: azure-monitor-opentelemetry
+      - dependency-name: azure-monitor-opentelemetry-exporter
       - dependency-name: fastapi
       - dependency-name: httpx2
       - dependency-name: itsdangerous
@@ -14,9 +15,10 @@ updates:
       - dependency-name: numpy
       - dependency-name: pandas
       - dependency-name: psycopg
+      - dependency-name: psycopg-binary
       - dependency-name: pydantic
+      - dependency-name: pydantic-core
       - dependency-name: python-dotenv
-      - dependency-name: scikit-learn
       - dependency-name: scipy
       - dependency-name: uvicorn
     groups:
